@@ -223,7 +223,8 @@
 
   function enterApp() {
     const user = JSON.parse(sessionStorage.getItem(USER_KEY) || "{}");
-    userEmailLabel.textContent = user.email || "로그인됨";
+    const officeLabel = user.owner === "songi" ? "송이 님의 비서실" : "진효 님의 비서실";
+    userEmailLabel.textContent = user.email ? `${user.name || user.email} · ${officeLabel}` : "로그인됨";
     authGate.hidden = true;
     appShell.hidden = false;
     syncModeUI();
