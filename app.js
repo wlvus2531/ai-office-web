@@ -5,11 +5,13 @@
   const USER_KEY = "ai_office_user";
   const MODE_KEY = "ai_office_mode";
   const TURNS_KEY = "ai_office_turns";
+  const ROOM_KEY = "ai_office_room";
 
   const authGate = document.getElementById("authGate");
   const appShell = document.getElementById("appShell");
   const authError = document.getElementById("authError");
   const userEmailLabel = document.getElementById("userEmailLabel");
+  const roomSelect = document.getElementById("roomSelect");
   const logoutBtn = document.getElementById("logoutBtn");
 
   const tabs = document.querySelectorAll(".tab");
@@ -76,6 +78,34 @@
 
   function getMode() {
     return sessionStorage.getItem(MODE_KEY) || "single";
+  }
+
+  function getRoom() {
+    return sessionStorage.getItem(ROOM_KEY) || "";
+  }
+
+  function roomQuery() {
+    const r = getRoom();
+    return r ? "?owner=" + encodeURIComponent(r) : "";
+  }
+
+  function setupRooms(user) {
+    const isJinhyo = (user.owner || "jinhyo") === "jinhyo";
+    const options = isJinhyo
+      ? [["jinhyo", "🔒 내 방 (연금·주식)"], ["songi", "🏠 함께 방 (송이·진효)"]]
+      : [["songi", "🏠 함께 방"]];
+    roomSelect.innerHTML = "";
+    for (const [value, label] of options) {
+      const opt = document.createElement("option");
+      opt.value = value;
+      opt.textContent = label;
+      roomSelect.appendChild(opt);
+    }
+    if (!options.some(([v]) => v === getRoom())) {
+      sessionStorage.setItem(ROOM_KEY, options[0][0]);
+    }
+    roomSelect.value = getRoom();
+    roomSelect.hidden = options.length <= 1;
   }
 
   function getTurns() {
@@ -192,7 +222,7 @@
 
   async function refreshFeed() {
     try {
-      const data = await api("/api/agent-chat/feed");
+      const data = await api("/api/agent-chat/feed" + roomQuery());
       renderFeed(data.items || []);
     } catch (e) {
       if (e.message !== "Unauthorized") roomStatus.textContent = "동기화 대기 중";
@@ -201,7 +231,7 @@
 
   async function refreshDirectReplies() {
     try {
-      const data = await api("/api/muse-chat/replies");
+      const data = await api("/api/muse-chat/replies" + roomQuery());
       const items = data.items || [];
       if (!items.length) return;
       const ids = [];
@@ -217,14 +247,14 @@
         card.append(sm, p);
         directReplies.prepend(card);
       }
-      await api("/api/muse-chat/ack", { method: "POST", body: JSON.stringify({ ids }) });
+      await api("/api/muse-chat/ack" + roomQuery(), { method: "POST", body: JSON.stringify({ ids }) });
     } catch (_) {}
   }
 
   function enterApp() {
     const user = JSON.parse(sessionStorage.getItem(USER_KEY) || "{}");
-    const officeLabel = user.owner === "songi" ? "송이 님의 비서실" : "진효 님의 비서실";
-    userEmailLabel.textContent = user.email ? `${user.name || user.email} · ${officeLabel}` : "로그인됨";
+    userEmailLabel.textContent = user.email || "로그인됨";
+    setupRooms(user);
     authGate.hidden = true;
     appShell.hidden = false;
     syncModeUI();
@@ -301,7 +331,7 @@
     try {
       await api("/api/muse-chat/send", {
         method: "POST",
-        body: JSON.stringify({ message: text, source: "agent-room", meeting_turns: meetingTurns }),
+        body: JSON.stringify({ message: text, source: "agent-room", meeting_turns: meetingTurns, owner: getRoom() }),
       });
       await refreshFeed();
     } catch (err) {
@@ -325,9 +355,15 @@
     try {
       await api("/api/muse-chat/send", {
         method: "POST",
-        body: JSON.stringify({ message: text, source: directTarget, meeting_turns: 1 }),
+        body: JSON.stringify({ message: text, source: directTarget, meeting_turns: 1, owner: getRoom() }),
       });
     } catch (_) {}
+  });
+
+  roomSelect.addEventListener("change", () => {
+    sessionStorage.setItem(ROOM_KEY, roomSelect.value);
+    refreshFeed();
+    refreshDirectReplies();
   });
 
   logoutBtn.addEventListener("click", () => logout());

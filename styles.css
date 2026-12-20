@@ -252,3 +252,14 @@ body {
 }
 .reply-card small { display: block; color: var(--muted); margin-bottom: 6px; }
 .reply-card p { margin: 0; white-space: pre-wrap; font-size: 14px; line-height: 1.5; }
+
+.room-select {
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  max-width: 190px;
+}
