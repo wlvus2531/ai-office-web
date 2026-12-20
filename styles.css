@@ -263,3 +263,23 @@ body {
   font-weight: 600;
   max-width: 190px;
 }
+
+.kit-panel {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: #fafafa;
+  font-size: 12px;
+}
+.kit-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.kit-line { margin: 0 0 8px; color: var(--muted); word-break: break-all; }
+.kit-key { display: flex; gap: 8px; align-items: center; margin: 8px 0; }
+.kit-key code {
+  flex: 1;
+  font-size: 11px;
+  word-break: break-all;
+  background: #fff;
+  border: 1px solid var(--border);
+  padding: 6px 8px;
+  border-radius: 6px;
+}
+.kit-room { white-space: pre-wrap; word-break: break-all; margin: 6px 0 10px; color: var(--ink); }

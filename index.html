@@ -29,8 +29,17 @@
         </div>
       </div>
       <select id="roomSelect" class="room-select" aria-label="방 선택" hidden></select>
+      <button id="kitBtn" type="button" class="btn-ghost">🔑 설정</button>
       <button id="logoutBtn" type="button" class="btn-ghost">로그아웃</button>
     </header>
+
+    <section id="kitPanel" class="kit-panel" hidden>
+      <div class="kit-head">
+        <strong>🔑 내 설정 키트</strong>
+        <button id="kitCloseBtn" type="button" class="btn-ghost">닫기</button>
+      </div>
+      <div id="kitBody"></div>
+    </section>
 
     <nav class="tabs" role="tablist">
       <button type="button" class="tab active" data-tab="room">에이전트 채팅방</button>

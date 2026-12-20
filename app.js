@@ -12,6 +12,10 @@
   const authError = document.getElementById("authError");
   const userEmailLabel = document.getElementById("userEmailLabel");
   const roomSelect = document.getElementById("roomSelect");
+  const kitBtn = document.getElementById("kitBtn");
+  const kitPanel = document.getElementById("kitPanel");
+  const kitCloseBtn = document.getElementById("kitCloseBtn");
+  const kitBody = document.getElementById("kitBody");
   const logoutBtn = document.getElementById("logoutBtn");
 
   const tabs = document.querySelectorAll(".tab");
@@ -51,6 +55,7 @@
     clearInterval(feedTimer);
     clearInterval(directTimer);
     appShell.hidden = true;
+    kitPanel.hidden = true;
     authGate.hidden = false;
     if (msg) {
       authError.textContent = msg;
@@ -359,6 +364,63 @@
       });
     } catch (_) {}
   });
+
+  async function toggleKit() {
+    if (!kitPanel.hidden) {
+      kitPanel.hidden = true;
+      return;
+    }
+    kitBody.innerHTML = "";
+    try {
+      const kit = await api("/api/office/kit");
+      const title = document.createElement("p");
+      title.className = "kit-line";
+      title.textContent = "릴레이: " + kit.relay_base_url + "  ·  헤더: " + kit.api_key_header;
+      kitBody.appendChild(title);
+
+      const keyRow = document.createElement("div");
+      keyRow.className = "kit-key";
+      const code = document.createElement("code");
+      code.textContent = kit.shared_key;
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "btn-ghost";
+      copyBtn.textContent = "복사";
+      copyBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(kit.shared_key);
+          copyBtn.textContent = "복사됨";
+        } catch (_) {
+          copyBtn.textContent = "복사 실패";
+        }
+      });
+      keyRow.append(code, copyBtn);
+      kitBody.appendChild(keyRow);
+
+      for (const r of kit.rooms || []) {
+        const box = document.createElement("div");
+        box.className = "kit-room";
+        box.textContent = [
+          "[" + r.label + "] owner=" + r.owner,
+          "피클 대기: " + r.pending_pickle_url,
+          "뮤즈 대기: " + r.pending_muse_urls.join(" , "),
+          "피드: " + r.feed_url,
+          "답변: " + r.reply_url,
+        ].join("\n");
+        kitBody.appendChild(box);
+      }
+      kitPanel.hidden = false;
+    } catch (e) {
+      const err = document.createElement("p");
+      err.className = "kit-line";
+      err.textContent = "설정을 불러오지 못했어요: " + e.message;
+      kitBody.appendChild(err);
+      kitPanel.hidden = false;
+    }
+  }
+
+  kitBtn.addEventListener("click", toggleKit);
+  kitCloseBtn.addEventListener("click", () => { kitPanel.hidden = true; });
 
   roomSelect.addEventListener("change", () => {
     sessionStorage.setItem(ROOM_KEY, roomSelect.value);
